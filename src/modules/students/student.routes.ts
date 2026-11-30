@@ -29,5 +29,9 @@ router.get(
   validate({ query: myAssignmentsQuerySchema }),
   asyncHandler(studentController.myAssignments),
 );
-
+router.get(
+  '/me/submissions',
+  validate({ query: paginationSchema }),
+  asyncHandler(studentController.mySubmissions),
+);
 export default router;

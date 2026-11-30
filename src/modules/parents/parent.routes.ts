@@ -27,5 +27,10 @@ router.get(
   validate({ params: studentIdParamSchema, query: paginationSchema }),
   asyncHandler(parentController.childAssignments),
 );
+router.get(
+  '/me/children/:studentId/submissions',
+  validate({ params: studentIdParamSchema, query: paginationSchema }),
+  asyncHandler(parentController.childSubmissions),
+);
 
 export default router;

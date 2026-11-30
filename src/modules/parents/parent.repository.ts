@@ -81,10 +81,8 @@ export const parentRepository = {
 childAssignments: (studentId: string, args: { skip: number; take: number }) => {
   const where: Prisma.AssignmentWhereInput = {
     deletedAt: null,
-    status: { in: ['PUBLISHED', 'CLOSED'] },   // no `as const`
-    class: {
-      enrollments: { some: { studentId, isActive: true } },
-    },
+    status: { in: ['PUBLISHED', 'CLOSED'] },
+    class: { enrollments: { some: { studentId, isActive: true } } },
   };
   return Promise.all([
     prisma.assignment.findMany({
@@ -99,9 +97,47 @@ childAssignments: (studentId: string, args: { skip: number; take: number }) => {
         teacher: { select: { id: true, firstName: true, lastName: true } },
         class: { select: { id: true, name: true, code: true } },
         subject: { select: { id: true, name: true, code: true } },
+        submissions: {
+          where: { studentId },
+          select: {
+            id: true,
+            submittedAt: true,
+            grade: true,
+            feedback: true,
+            gradedAt: true,
+          },
+        },
       },
     }),
     prisma.assignment.count({ where }),
+  ]);
+},
+childSubmissions: (studentId: string, args: { skip: number; take: number }) => {
+  const where: Prisma.SubmissionWhereInput = { studentId };
+  return Promise.all([
+    prisma.submission.findMany({
+      where,
+      skip: args.skip,
+      take: args.take,
+      orderBy: [{ submittedAt: 'desc' }],
+      include: {
+        files: {
+          select: { id: true, url: true, originalName: true, mimeType: true, bytes: true },
+        },
+        assignment: {
+          select: {
+            id: true,
+            title: true,
+            dueAt: true,
+            class: { select: { id: true, name: true, code: true } },
+            subject: { select: { id: true, name: true, code: true } },
+            teacher: { select: { id: true, firstName: true, lastName: true } },
+          },
+        },
+        gradedBy: { select: { id: true, firstName: true, lastName: true } },
+      },
+    }),
+    prisma.submission.count({ where }),
   ]);
 },
 };

@@ -30,4 +30,11 @@ export const parentController = {
     const { items, total } = await parentService.childAssignments(user.id, studentId, q);
     res.json({ success: true, data: items, meta: { page: q.page, limit: q.limit, total } });
   },
+  async childSubmissions(req: Request, res: Response) {
+  const user = requireUser(req);
+  const { studentId } = req.validatedParams as { studentId: string };
+  const q = req.validatedQuery as { skip: number; take: number; page: number; limit: number };
+  const { items, total } = await parentService.childSubmissions(user.id, studentId, q);
+  res.json({ success: true, data: items, meta: { page: q.page, limit: q.limit, total } });
+},
 };

@@ -40,4 +40,12 @@ export const parentService = {
     const [items, total] = await parentRepository.childAssignments(studentId, query);
     return { items, total };
   },
+  async childSubmissions(userId: string, studentId: string, query: { skip: number; take: number }) {
+  const parent = await parentRepository.findByUserId(userId);
+  if (!parent) throw NotFound('Parent profile not found');
+  const child = await parentRepository.findChildForParent(parent.id, studentId);
+  if (!child) throw Forbidden('Not your child');
+  const [items, total] = await parentRepository.childSubmissions(studentId, query);
+  return { items, total };
+},
 };

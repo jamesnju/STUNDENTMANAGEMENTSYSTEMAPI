@@ -46,4 +46,10 @@ async myAssignments(
   const [items, total] = await studentRepository.myAssignments(student.id, query);
   return { items, total };
 },
+async mySubmissions(userId: string, query: { skip: number; take: number }) {
+  const student = await studentRepository.findByUserId(userId);
+  if (!student) throw NotFound('Student profile not found');
+  const [items, total] = await studentRepository.mySubmissions(student.id, query);
+  return { items, total };
+},
 };
